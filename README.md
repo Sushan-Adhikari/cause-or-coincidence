@@ -20,6 +20,8 @@ There are six machines, each about one idea, and then random ones with four or f
 
 ## How it works
 
+**[The page in the game](https://sushan-adhikari.github.io/cause-or-coincidence/how.html)** has this with experiments you can run, the math and the limits.
+
 Every dial moves a little by itself and adds what comes through its wires. All dials follow in the same moment, so watching never shows which one was first. A dial that you hold ignores its wires and still drives the others.
 
 In statistics this is a linear structural causal model, and holding a dial is an intervention. From watching alone, `A → B` and `B → A` can look the same. With enough turning and holding, all wires can be found. That is the idea of learning causes from experiments, the field I want to work in.

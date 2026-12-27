@@ -1,0 +1,14 @@
+header h1{max-width:18ch}header p{font-size:1.2rem}
+section{margin:3.4rem 0}h2{font-size:clamp(1.6rem,3.6vw,2.2rem);line-height:1.15;margin:0 0 .7rem}h3{font-size:1.3rem;margin:.6rem 0 .1rem}
+section p,section ul{max-width:66ch;margin:0 0 1rem;font-size:1.08rem}section ul:not(.shapes){padding-left:1.2rem}section li{margin-bottom:.5rem}section li b{color:var(--wire);font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem 3rem;align-items:center}.two>*{min-width:0}
+math{font-size:1.5rem;color:var(--wire);width:fit-content;max-width:100%;overflow-x:auto;overflow-y:hidden;margin:.4rem 0 1.2rem;padding-bottom:.2rem}
+.choose{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}.choose button{font:inherit;min-height:44px;padding:0 1.05rem;border:0;border-radius:6px;color:var(--panel);background:#fff;cursor:pointer}.choose button:hover{box-shadow:inset 0 0 0 3px var(--wire)}.choose [aria-pressed=true]{background:var(--wire);color:var(--ink)}
+section svg{display:block;width:100%}#scatter,#odds{background:var(--panel);border-radius:14px}#fork{max-width:24rem}
+section svg circle{fill:#f7faf6}section svg .held{fill:var(--wire)}section svg text{font-size:18px;font-weight:700;fill:var(--ink);text-anchor:middle}section svg path{stroke:var(--wire);stroke-width:5;fill:none;stroke-linecap:round;marker-end:url(#tip)}section svg .cut{stroke:#8fa4ff;stroke-dasharray:2 12;marker-end:none}
+#scatter circle{fill:var(--wire);opacity:.8}#scatter path{stroke:#8fa4ff;stroke-width:1.5;marker-end:none}#scatter text{fill:#fff;font-size:16px}
+.shapes.shapes{max-width:none;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem}.shapes li{margin:0}.shapes svg{max-width:18rem}.shapes p{margin:0}
+#odds{height:58px;border-radius:8px;margin-bottom:.8rem}#odds i{padding:0 .4rem;font-size:1.05rem}
+table{border-collapse:collapse;font-size:1.15rem;width:100%;background:var(--panel);border-radius:14px}th,td{padding:.45rem 1.2rem;text-align:right;font-variant-numeric:tabular-nums}th{font-weight:400;padding-top:.9rem}td{font-weight:700}tbody tr:last-child td{padding-bottom:.9rem}
+.cable{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:2.6rem}.cable li{background:var(--panel);border-radius:12px;padding:.9rem 1rem;position:relative;margin:0;font-size:1.05rem}.cable b{display:block;font-size:1.25rem}.cable li+li::before{content:"";position:absolute;background:var(--wire);width:2.6rem;height:6px;right:100%;top:calc(50% - 3px)}
+@media(max-width:800px){.two,.shapes{grid-template-columns:minmax(0,1fr)}.cable{grid-template-columns:minmax(0,1fr);gap:1.4rem}.cable li+li::before{width:6px;height:1.4rem;right:auto;left:1.6rem;top:-1.4rem}math{font-size:1.1rem}th,td{padding-inline:.7rem}table{font-size:1rem}#odds i{font-size:.95rem}}

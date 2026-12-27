@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to tell a cause from a coincidence</title>
+<meta name="description" content="Why two things that move together need not be connected, what an experiment changes, and how Bayes' rule finds hidden wires.">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="how.css">
+
+<header>
+  <h1>How to tell a cause from a coincidence</h1>
+  <p>On hot days people buy more ice cream, and on hot days more people drown. The two numbers go up and down together, but nobody drowns from ice cream. The heat drives both. The <a href="./">game</a> is about this one idea, and so is a whole field of research.</p>
+</header>
+
+<main>
+  <section>
+    <h2>Watch, hold, turn</h2>
+    <div class="two">
+      <div>
+        <p>In this machine, A drives B and C. There is no wire between B and C. Every dot is one look at B and C.</p>
+        <div class="choose" role="group" aria-label="What to do with the machine"><button data-do="watch">Just watch</button><button data-do="hold">Hold A still</button><button data-do="turn">Turn B</button></div>
+        <svg id="fork" viewBox="0 0 360 190" role="img" aria-label="A with wires to B and to C"></svg>
+        <p id="fork-says" role="status"></p>
+      </div>
+      <svg id="scatter" viewBox="0 0 360 330" role="img" aria-label="Every look at B and C as a dot"></svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>Three ways to connect three dials</h2>
+    <ul class="shapes">
+      <li><svg viewBox="0 0 300 70" aria-hidden="true"><path d="M66 35H116"/><path d="M184 35H226"/><circle cx="40" cy="35" r="24"/><circle cx="150" cy="35" r="24" class="mid"/><circle cx="260" cy="35" r="24"/><text x="40" y="41">A</text><text x="150" y="41">B</text><text x="260" y="41">C</text></svg>
+        <h3>A chain</h3><p>A and C move together. Hold B still, and C no longer follows A. Everything went through the middle.</p></li>
+      <li><svg viewBox="0 0 300 70" aria-hidden="true"><path d="M116 35H74"/><path d="M184 35H226"/><circle cx="40" cy="35" r="24"/><circle cx="150" cy="35" r="24" class="mid"/><circle cx="260" cy="35" r="24"/><text x="40" y="41">A</text><text x="150" y="41">B</text><text x="260" y="41">C</text></svg>
+        <h3>A common cause</h3><p>A and C move together again. Hold B still, and they stop. From watching alone, this looks exactly like the chain.</p></li>
+      <li><svg viewBox="0 0 300 70" aria-hidden="true"><path d="M66 35H116"/><path d="M234 35H184"/><circle cx="40" cy="35" r="24"/><circle cx="150" cy="35" r="24" class="mid"/><circle cx="260" cy="35" r="24"/><text x="40" y="41">A</text><text x="150" y="41">B</text><text x="260" y="41">C</text></svg>
+        <h3>A common effect</h3><p>A and C do not move together. But be careful: if you only look at moments in which B is high, they seem connected, because when A is low, C must have done it.</p></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What is inside the machine</h2>
+    <p>Every dial adds up what comes through its wires, each with its own strength <i>w</i>, and a little movement of its own, <i>e</i>:</p>
+    <math display="block"><msub><mi>x</mi><mi>j</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>→</mo><mi>j</mi></mrow></munder><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><msub><mi>e</mi><mi>j</mi></msub></math>
+    <p>This is called a structural causal model. When you hold a dial, you replace its line. It no longer listens to its causes, but it still drives its effects. Judea Pearl wrote this as <i>do</i>, and it is not the same as seeing:</p>
+    <math display="block"><mi>P</mi><mo stretchy="false">(</mo><mi>c</mi><mo>∣</mo><mi>b</mi><mo stretchy="false">)</mo><mo>≠</mo><mi>P</mi><mo stretchy="false">(</mo><mi>c</mi><mo>∣</mo><mi>do</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></math>
+    <p>On the left, somebody sees that B is high, and expects a high C, because A is probably high. On the right, somebody turned B up by hand. That says nothing about A, and so nothing about C.</p>
+  </section>
+
+  <section>
+    <h2>Why watching is never enough</h2>
+    <div class="two">
+      <div><p>Take two dials, where A drives B. A Bayesian starts without an opinion and changes it with every look. Let it watch for as long as you like. Then turn A once.</p>
+      <div class="choose"><button id="more-looks">Watch 20 times</button><button id="turn-a">Turn A and look 20 times</button><button id="forget">Start again</button></div></div>
+      <div><div id="odds" class="odds"></div><p id="odds-says" role="status"></p></div>
+    </div>
+    <p>The reason is that the chance of seeing two numbers together can be split in both directions. “First A, then B because of A” and “first B, then A because of B” fit equally well:</p>
+    <math display="block"><mi>P</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>P</mi><mo stretchy="false">(</mo><mi>b</mi><mo>∣</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>P</mi><mo stretchy="false">(</mo><mi>a</mi><mo>∣</mo><mi>b</mi><mo stretchy="false">)</mo></math>
+    <p>That holds for straight lines and normal noise, as in this machine. Turning a dial breaks the tie, because then only one of the stories predicts that the other dial follows.</p>
+  </section>
+
+  <section>
+    <h2>Scoring every possible machine</h2>
+    <p>The view under the game goes through all ways to wire the dials without a circle, and gives each one a share of belief with Bayes’ rule:</p>
+    <math display="block"><mi>P</mi><mo stretchy="false">(</mo><mtext>wiring</mtext><mo>∣</mo><mtext>looks</mtext><mo stretchy="false">)</mo><mo>∝</mo><mi>P</mi><mo stretchy="false">(</mo><mtext>looks</mtext><mo>∣</mo><mtext>wiring</mtext><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>P</mi><mo stretchy="false">(</mo><mtext>wiring</mtext><mo stretchy="false">)</mo></math>
+    <p>Nobody knows the strengths of the wires, so the middle part is an average over all strengths and all amounts of noise. This has a useful side effect. A wiring with needless wires can explain almost anything, so it gets little credit for what really happened. The simpler one wins if it fits as well.</p>
+    <div class="two">
+      <div><p>The number of wirings grows so quickly that this only works for a few dials. They can be counted step by step, by first choosing <i>k</i> dials that nothing drives:</p>
+      <math display="block"><msub><mi>a</mi><mi>n</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mrow><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo></mrow><msup><mn>2</mn><mrow><mi>k</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></msup><msub><mi>a</mi><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msub></math>
+      <p>For larger problems, researchers walk through the possibilities instead of listing them all.</p></div>
+      <table><thead><tr><th>Dials</th><th>Possible wirings</th></tr></thead><tbody id="counts"></tbody></table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Does it get the right answer?</h2>
+    <p>I let it look at 300 random machines with three and four dials. It was at least 90% sure of 832 wires, and 831 of them were really there. The wiring it liked best was exactly right in 271 of the 300.</p>
+  </section>
+
+  <section>
+    <h2>How the game runs</h2>
+    <ol class="cable"><li><b>You</b>turn a dial or let go of it</li><li><b>The machine</b>moves all dials, in every frame</li><li><b>The Bayesian</b>looks twice a second and scores all wirings</li><li><b>The page</b>shows the odds and what to turn next</li></ol>
+  </section>
+
+  <section>
+    <h2>Outside the game</h2>
+    <p>A medical trial is the same trick. If a coin decides who gets the pill, then nothing else can drive that choice, and what differs later comes from the pill. In biology, one gene is switched off to see which others change.</p>
+    <p>Here everything is easier than in life, and each point below is something that people work on:</p>
+    <ul><li><b>You can hold every dial.</b> Nobody can hold the weather, or make people smoke.</li><li><b>You see every dial.</b> A cause that nobody measured can hide behind the others.</li><li><b>Effects are straight lines,</b> and nothing runs in circles.</li><li><b>You know what the dials are.</b> A camera only gives a computer millions of points. To find the dials behind them, and the wires between those, is called causal representation learning. That is the field I want to work in.</li></ul>
+    <p>As a next step, some dials could be hidden, and some wires could bend.</p>
+    <p><a href="./">Play the game</a></p>
+  </section>
+</main>
+
+<footer><p>By Sushan Adhikari. The pictures on this page come from the same code as the game. <a href="https://github.com/Sushan-Adhikari/cause-or-coincidence">Code and tests</a></p></footer>
+<script type="module" src="how.js"></script>
+</html>

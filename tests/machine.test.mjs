@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Belief, wirings, advice } from '../web/belief.js';
+import { correlation, countWirings, looks } from '../web/experiments.js';
 import { Machine, LEVELS, randomLevel, shuffle, solve, check, same } from '../web/machine.js';
 
 let seed = 5;
@@ -80,4 +81,14 @@ test('when it is at least 90% sure of a wire, the wire is there', () => {
   }
   console.log(`sure of ${sure} wires, right about ${right}; the most likely wiring was right in ${best} of 300 machines`);
   assert.ok(right / sure > 0.97 && best > 250);
+});
+
+test('the experiments on the explaining page show what it says', () => {
+  assert.ok(correlation(looks(2000, 'watch', random)) > 0.65);
+  assert.ok(Math.abs(correlation(looks(2000, 'hold', random))) < 0.1);
+  assert.ok(Math.abs(correlation(looks(2000, 'turn', random))) < 0.1);
+});
+test('counting the wirings gives as many as listing them', () => {
+  for (const n of [2, 3, 4, 5]) assert.equal(countWirings(n), BigInt(wirings(n).length));
+  assert.equal(countWirings(6), 3781503n);
 });
