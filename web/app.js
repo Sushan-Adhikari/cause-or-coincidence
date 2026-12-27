@@ -131,7 +131,7 @@ function frame(now) {
     for (let i = 1; i < d.past.length; i++) { // the last six seconds
       const y = (v) => h / 2 - Math.max(-1, Math.min(1, v / 2.2)) * h * .45;
       pen.beginPath(); pen.moveTo(((i - 1) / 119) * w, y(d.past[i - 1][0])); pen.lineTo((i / 119) * w, y(d.past[i][0]));
-      pen.strokeStyle = d.past[i][1] ? '#ffb31a' : '#bfe0d9'; pen.stroke();
+      pen.strokeStyle = d.past[i][1] ? '#ffd21f' : '#c3ceff'; pen.stroke();
     }
   }
   requestAnimationFrame(frame);
