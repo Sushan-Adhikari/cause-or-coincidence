@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Machine, LEVELS, randomLevel, shuffle, solve, check } from '../web/machine.js';
+import { Belief, wirings, advice } from '../web/belief.js';
+import { Machine, LEVELS, randomLevel, shuffle, solve, check, same } from '../web/machine.js';
 
 let seed = 5;
 const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -43,3 +44,40 @@ test('every level, and 200 random machines, can be solved by turning and holding
 });
 
 test('shuffling keeps every dial', () => assert.deepEqual(shuffle(5, random).sort(), [0, 1, 2, 3, 4]));
+
+const watch = (m, b, looks) => { for (let k = 0; k < looks; k++) { m.step(0.5); b.look(m.values, m.held, 0.5); } };
+
+test('every wiring without loops is considered once', () => {
+  assert.deepEqual([2, 3, 4, 5].map((n) => wirings(n).length), [3, 25, 543, 29281]); // the known numbers of directed acyclic graphs
+});
+
+test('watching never tells the direction, turning does', () => {
+  const m = new Machine(2, LEVELS[0].wires, random), b = new Belief(2);
+  assert.ok(Math.abs(b.read().wires[0][1] - 1 / 3) < 1e-9, 'no opinion at first');
+  watch(m, b, 500);
+  let { wires } = b.read();
+  assert.ok(Math.abs(wires[0][1] - wires[1][0]) < 1e-6 && wires[0][1] + wires[1][0] > 0.99);
+  assert.match(advice(wires, (i) => 'AB'[i], b.looks), /both directions fit equally well/);
+  for (const turn of [1.2, -1.2]) { m.held = [turn, null]; watch(m, b, 8); }
+  assert.ok(b.read().wires[0][1] > 0.99);
+});
+
+test('wirings that watching cannot tell apart get the same score', () => {
+  const m = new Machine(3, LEVELS[2].wires, random), b = new Belief(3); watch(m, b, 100);
+  const score = (causes) => causes.reduce((s, set, i) => s + b.score(i, set), 0), chain = score([0, 1, 2]);
+  assert.ok(Math.abs(chain - score([2, 4, 0])) < 1e-6, 'the chain backwards'); assert.ok(Math.abs(chain - score([2, 0, 2])) < 1e-6, 'a common cause in the middle');
+  assert.ok(Math.abs(chain - score([0, 5, 0])) > 1, 'two causes of the middle dial are different');
+});
+
+test('when it is at least 90% sure of a wire, the wire is there', () => {
+  let sure = 0, right = 0, best = 0;
+  for (let r = 0; r < 300; r++) {
+    const { count, wires } = randomLevel(3 + (r % 2), random), m = new Machine(count, wires, random), b = new Belief(count);
+    watch(m, b, 10);
+    for (let round = 0; round <= r % 4; round++) for (let a = 0; a < count; a++) for (const turn of [1.2, -1.2]) { m.held = m.held.map((_, i) => (i === a ? turn : round % 2 && random() < 0.5 ? 0 : null)); watch(m, b, 3); }
+    const said = b.read(), c = check(said.best, wires); best += !c.wrong.length && !c.missing.length;
+    said.wires.forEach((row, i) => row.forEach((p, j) => { if (p >= 0.9) { sure++; right += wires.some((w) => same(w, [i, j])); } }));
+  }
+  console.log(`sure of ${sure} wires, right about ${right}; the most likely wiring was right in ${best} of 300 machines`);
+  assert.ok(right / sure > 0.97 && best > 250);
+});

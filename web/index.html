@@ -24,6 +24,12 @@
     <div id="actions"><button id="check" class="main">Check my wires</button><button id="next">Next machine</button><button id="free">Let go of all dials</button><button id="show">Show the wires</button></div>
   </div>
   <nav aria-label="Machines" id="levels"></nav>
+  <details id="belief">
+    <summary>What does the evidence say so far?</summary>
+    <p id="advice"></p>
+    <ul id="pairs"></ul>
+    <p class="small"><span id="looks"></span> This is Bayes' rule. It starts with no opinion, scores every possible way to wire the dials against what they have done, and adds up the ones that contain each wire.</p>
+  </details>
 </main>
 
 <footer>

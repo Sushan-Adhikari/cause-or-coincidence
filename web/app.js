@@ -1,4 +1,5 @@
 import { Machine, LEVELS, randomLevel, shuffle, check, same } from './machine.js';
+import { Belief, advice } from './belief.js';
 
 const $ = (id) => document.getElementById(id), NAMES = 'ABCDE', TURN = 135, WIDE = 1.7;
 const make = (tag, props, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
@@ -10,15 +11,15 @@ const PLACES = {
 const NARROW = { ...PLACES, 2: [[.5, .25], [.5, .75]], 3: [[.25, .2], [.75, .48], [.25, .78]], 5: [[.24, .19], [.76, .19], [.5, .5], [.24, .82], [.76, .82]] };
 const small = matchMedia('(max-width: 640px)');
 
-let machine, level, at = 0, order, drawn = [], from = null, dials = [], shown = null, turned = false;
+let machine, level, at = 0, order, drawn = [], from = null, dials = [], shown = null, turned = false, belief, unseen = 0;
 const solved = new Set(JSON.parse(localStorage.getItem('solved') ?? '[]'));
 const name = (i) => NAMES[order.indexOf(i)]; // order[place] is the number of the dial in the machine
 const say = (text) => { $('says').textContent = text; };
 
 function start(index) {
   at = index; level = LEVELS[index] ?? randomLevel(4 + (index % 2));
-  order = shuffle(level.count); machine = new Machine(level.count, level.wires);
-  drawn = []; from = null; shown = null; turned = false; build(); levels();
+  order = shuffle(level.count); machine = new Machine(level.count, level.wires); belief = new Belief(level.count); unseen = 0;
+  drawn = []; from = null; shown = null; turned = false; build(); levels(); believe();
   say(index === 0 ? 'A and B move together. Which one is the cause? Turn a dial and see.' : `Machine ${index + 1}. ${level.count} dials.`);
   $('next').hidden = true; $('check').hidden = $('show').hidden = false;
 }
@@ -114,11 +115,36 @@ $('show').onclick = () => { shown = { ...check(drawn, level.wires), all: true };
 $('next').onclick = () => start(at + 1);
 $('free').onclick = () => { machine.held.fill(null); };
 
+// ---- what the evidence says: for each pair, the probability of a wire in either direction or of none ----
+
+const LOOK = 0.5; // seconds between two looks
+function believe() {
+  if (!$('belief').open) return;
+  const { wires } = belief.read(), rows = [], whole = (p) => (p > .99 && p < 1 ? 'over 99%' : `${Math.round(100 * p)}%`);
+  for (let i = 0; i < level.count; i++) for (let j = i + 1; j < level.count; j++) {
+    const a = order[i], b = order[j], there = wires[a][b], back = wires[b][a], none = Math.max(0, 1 - there - back);
+    const parts = [[there, 'there', `${NAMES[i]} drives ${NAMES[j]}`], [none, 'none', 'no wire'], [back, 'back', `${NAMES[j]} drives ${NAMES[i]}`]];
+    rows.push([NAMES[i], NAMES[j], parts.map(([p, kind, text]) => ({ p, kind, text: `${text}, ${whole(p)}` }))]);
+  }
+  const list = $('pairs');
+  if (list.children.length !== rows.length) list.replaceChildren(...rows.map(() => make('li', {}, make('b'), make('span', { className: 'odds' }, make('i'), make('i'), make('i')), make('b'))));
+  rows.forEach(([a, b, parts], n) => {
+    const [left, odds, right] = list.children[n].children; left.textContent = a; right.textContent = b;
+    parts.forEach(({ p, kind, text }, k) => { const e = odds.children[k]; e.className = kind; e.style.flexGrow = p; e.textContent = p > .3 ? text : ''; e.title = text; });
+    list.children[n].ariaLabel = `${a} and ${b}: ${parts.map((x) => x.text).join('; ')}`;
+  });
+  const text = advice(wires, name, belief.looks); if ($('advice').textContent !== text) $('advice').textContent = text;
+  $('looks').textContent = `${belief.looks} looks so far${belief.turned ? '' : ', all without touching anything'}.`;
+}
+$('belief').ontoggle = believe;
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let last = performance.now(), sum = 0;
 function frame(now) {
   const seconds = Math.min(now - last, 100) / 1000; last = now;
-  machine.step(calm.matches ? seconds / 4 : seconds); sum += seconds;
+  const step = calm.matches ? seconds / 4 : seconds;
+  machine.step(step); sum += seconds; unseen += step;
+  if (unseen >= LOOK) { belief.look(machine.values, machine.held, unseen); unseen = 0; believe(); }
   const mark = sum > .05; if (mark) sum = 0;
   for (const d of dials) {
     const value = machine.values[d.id], held = machine.held[d.id] !== null;
