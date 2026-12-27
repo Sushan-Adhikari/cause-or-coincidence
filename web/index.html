@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cause or coincidence?</title>
+<meta name="description" content="Dials that move together, and hidden wires between them. Turn one, hold another, and find out which dial drives which.">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+
+<header>
+  <h1>Cause or coincidence?</h1>
+  <p>Some dials drive others through hidden wires. Turn a dial and see which ones follow. Then draw the wires: press the socket under the cause, and then the socket under the effect.</p>
+</header>
+
+<main>
+  <div id="panel">
+    <svg id="wires" aria-hidden="true"><defs>
+      <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker>
+    </defs></svg>
+    <div id="dials"></div>
+  </div>
+  <div id="below">
+    <p id="says" role="status"></p>
+    <div id="actions"><button id="check" class="main">Check my wires</button><button id="next">Next machine</button><button id="free">Let go of all dials</button><button id="show">Show the wires</button></div>
+  </div>
+  <nav aria-label="Machines" id="levels"></nav>
+</main>
+
+<footer>
+  <p>Watching is not enough: when two dials move together, either can drive the other, or a third can drive both. Scientists have the same problem with real data. By Sushan Adhikari. <a href="https://github.com/Sushan-Adhikari/cause-or-coincidence">Code and how it works</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</html>
